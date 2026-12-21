@@ -1,2 +1,17 @@
-# klausur-quest
-Klausur-Quest Lern-App (nur Huelle; Inhalte privat in Supabase)
+# Klausur-Quest (eigene Web-App)
+
+Lern-App mit Login. Das App-Gerüst liegt öffentlich auf GitHub Pages, **ohne Inhalte**.
+Module und Fortschritt liegen privat in Supabase: Zugriff nur nach Anmeldung, abgesichert durch Row Level Security.
+
+## Einrichtung (einmalig)
+1. supabase.com → New project. Unter **SQL Editor** `supabase-setup.sql` ausführen.
+2. **Authentication → Users → Add user**: deine E-Mail und dein Passwort anlegen.
+   Danach unter **Authentication → Sign In / Providers** „Allow new users to sign up“ **ausschalten**.
+3. **Settings → API**: Project URL und `anon public` Key in `config.js` eintragen.
+4. **Authentication → URL Configuration**: die GitHub-Pages-Adresse als Site URL eintragen (für „Passwort vergessen“).
+5. GitHub Pages aktivieren: Repository → Settings → Pages → Branch `main` / root.
+6. App öffnen, anmelden, unter „Module verwalten“ die Modul-Dateien hochladen.
+7. iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
+
+## Neues Modul
+JSON-Datei(en) im Schema der App (`<id>.json`, optional `<id>_quest.json`, `<id>_training.json`) in der App hochladen. Gleicher Dateiname ersetzt die alte Version. Ein Update der App ist dafür nicht nötig.
