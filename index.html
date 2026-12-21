@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Klausur-Quest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -46,14 +46,14 @@ button{font:inherit;color:inherit}
 .home{display:flex;gap:12px;align-items:center;background:none;border:0;padding:0;cursor:pointer;min-height:44px}
 .crumb{background:none;border:0;padding:6px 4px;cursor:pointer;font-size:14px;color:var(--mut);min-height:44px;text-align:left}.crumb:hover,.home:hover b{text-decoration:underline}
 .back{display:inline-flex;align-items:center;gap:6px;margin-top:18px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600}
-.tabmark{display:block;width:14px;height:34px;background:var(--red);border-radius:0 4px 4px 0}
+.logomark{display:block;width:30px;height:30px;flex:none}
 .stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
 .stats span b{font:700 18px "Libre Franklin",sans-serif;margin-right:4px}
 .sync{font-size:13px}
 </style>
 <header class="wrap" style="padding-bottom:0">
  <div class="top">
-  <div class="brand"><button class="home" id="home" title="Zur Modulübersicht"><span class="tabmark"></span><b>Klausur-Quest</b></button><button class="crumb" id="crumb">Module</button></div>
+  <div class="brand"><button class="home" id="home" title="Zur Modulübersicht"><svg class="logomark" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 70 L410 124 V248 C410 348 342 414 256 450 C170 414 102 348 102 248 V124 Z" fill="#b3122e"/><path d="M160 364 V310 H214 V262 H268 V214 H322 V166 H352 V364 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M337 98 l10.6 21.5 23.7 3.4 -17.2 16.7 4.1 23.6 -21.2 -11.1 -21.2 11.1 4.1 -23.6 -17.2 -16.7 23.7 -3.4 Z" fill="#f4bd4f"/></svg><b>Klausur-Quest</b></button><button class="crumb" id="crumb">Module</button></div>
   <div class="stats"><span><b id="xp">0</b>XP</span><span><b id="streak">0</b>Lerntage in Folge</span><span class="sync mut" id="sync">lokal gespeichert</span></div>
  </div>
 </header>
