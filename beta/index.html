@@ -14,11 +14,11 @@
 <section class="band hero">
   <div class="wrap">
     <div>
-      <span class="pill">Beta · 10 kostenlose Plätze</span>
+      <span class="pill">Beta · Start voraussichtlich Februar 2027 · 10 kostenlose Plätze</span>
       <h1>Summa bringt Struktur in deine Klausurvorbereitung.</h1>
       <p class="lead">Ein täglicher Lernplan führt dich vom ersten Wissens-Check bis zur Probeklausur – als Ergänzung zu Vorlesung und Repetitorium, nicht als Ersatz.</p>
       <p class="mut">Für Jura mit Staatsexamen, LL.B., Wirtschaftswissenschaften und alle, die ihr Wissen gezielt erweitern wollen.</p>
-      <a class="btn" href="#anmelden">Beta-Platz anfragen</a>
+      <a class="btn" href="#anmelden">Jetzt schon vormerken</a>
     </div>
     <svg class="crest" viewBox="0 0 200 230" role="img" aria-label="Summa-Wappen: rotes Wappen mit weißer Treppe und goldenem Stern">
       <defs><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8203f"/><stop offset="1" stop-color="#8e0d24"/></linearGradient></defs>
@@ -56,13 +56,13 @@
 
 <section class="band" style="padding-top:0">
   <div class="wrap">
-    <h2>Diese Fachgebiete sind in der Beta im Aufbau</h2>
-    <p class="mut">Die Beta deckt noch nicht alle Bereiche ab. Inhalte werden vor der Freigabe fachlich geprüft und laufend erweitert.</p>
+    <h2>Diese Fachgebiete sind in der Beta im Aufbau – und es werden laufend mehr</h2>
+    <p class="mut">Die Beta deckt noch nicht alle Bereiche ab. Wir erweitern das Wissen in Summa laufend um neue Fächer, Fälle und Aufgaben; bestehende Inhalte werden fachlich geprüft und aktualisiert.</p>
     <table class="tbl">
       <thead><tr><th scope="col">Bereich</th><th scope="col">Fächer</th></tr></thead>
       <tbody>
         <tr><td>Zivilrecht</td><td>BGB Allgemeiner Teil, Sachenrecht, Handels- und Gesellschaftsrecht, Arbeitsrecht</td></tr>
-        <tr><td>Öffentliches Recht</td><td>Staatsrecht, Europarecht, Verwaltungsrecht AT, Verwaltungsprozessrecht, Verwaltungsrecht BT (Polizei-, Versammlungs-, Baurecht) <span class="tag neu">neu</span></td></tr>
+        <tr><td>Öffentliches Recht</td><td>Staatsrecht, Europarecht, Verwaltungsrecht AT, Verwaltungsprozessrecht, Verwaltungsrecht BT nach Berliner Landesrecht (Polizei- und Ordnungsrecht, Versammlungsrecht, Baurecht) <span class="tag neu">neu</span></td></tr>
         <tr><td>Strafrecht</td><td>Wirtschaftsstrafrecht, Strafprozessrecht <span class="tag neu">neu</span></td></tr>
         <tr><td>Grundlagen</td><td>Römisches Recht <span class="tag neu">neu</span></td></tr>
         <tr><td>Wirtschaftswissenschaften</td><td>Einführung, Externes Rechnungswesen, Investition und Finanzierung, Wirtschaftsmathematik und Statistik, Unternehmensführung, Privat- und Wirtschaftsrecht</td></tr>
@@ -78,7 +78,8 @@
       <div class="count" aria-live="polite"><span id="taken">–</span><small> Anmeldungen</small></div>
       <div class="bar" aria-hidden="true"><i id="fill"></i></div>
       <p id="seatnote" style="color:#ffe6ea">Der Zähler lädt …</p>
-      <p>Beta-Testerinnen und -Tester nutzen Summa vier Wochen kostenlos und geben kurzes Feedback (fünf Fragen pro Woche). Wer nicht unter den ersten zehn ist, kommt auf die Nachrückliste.</p>
+      <p>Der Beta-Start ist voraussichtlich im Februar 2027. Wer schon jetzt mitmachen möchte, kann sich hier vormerken.</p>
+      <p>Beta-Testerinnen und -Tester nutzen Summa vier Wochen kostenlos. Dafür fragen wir regelmäßig nach deinem Feedback: was hilft, was fehlt, was nervt. Deine Antworten bestimmen, was als Nächstes gebaut wird. Wer nicht unter den ersten zehn ist, kommt auf die Nachrückliste.</p>
     </div>
     <form id="f" novalidate>
       <div class="f"><label for="name">Name</label><input id="name" type="text" autocomplete="name" maxlength="100" required></div>
@@ -95,8 +96,8 @@
       <div class="f"><label for="studium">Welche Fächer willst du lernen?</label><input id="studium" type="text" maxlength="300" placeholder="z. B. Verwaltungsrecht, StPO"></div>
       <div class="f"><label for="termin">Nächster Klausurtermin</label><input id="termin" type="date"><div class="hint">Optional, hilft bei der Auswahl.</div></div>
       <input class="hp" id="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="f"><label class="consent"><input id="consent" type="checkbox" required><span id="ctext">Ich willige ein, dass meine Angaben gespeichert werden, um die Beta zu organisieren, und dass ich dazu per E-Mail kontaktiert werde. Ich kann die Einwilligung jederzeit per E-Mail widerrufen. Details in der <a href="datenschutz.html">Datenschutzerklärung</a>.</span></label></div>
-      <button class="btn" id="go" type="submit">Beta-Platz anfragen</button>
+      <div class="f"><label class="consent"><input id="consent" type="checkbox" required><span id="ctext">Ich willige ein, dass meine Angaben gespeichert werden, um die Beta zu organisieren, und dass ich dazu per E-Mail kontaktiert werde, auch mit kurzen Feedback-Fragen. Ich kann die Einwilligung jederzeit per E-Mail widerrufen. Details in der <a href="datenschutz.html">Datenschutzerklärung</a>.</span></label></div>
+      <button class="btn" id="go" type="submit">Für die Beta vormerken</button>
       <div id="out" class="msg" hidden role="status"></div>
     </form>
   </div>
@@ -106,8 +107,8 @@
   <div class="wrap">
     <div class="beta">
       <h3>Das ist eine Beta</h3>
-      <p>Summa ist ein Prototyp; Fehler und Ausfälle sind möglich. Lerninhalte werden KI-unterstützt erstellt und können Fehler enthalten. Sie ersetzen weder Vorlesung noch Lehrbuch noch Repetitorium; maßgeblich sind Gesetz, Rechtsprechung und die Vorgaben deiner Prüfung.</p>
-      <p>Summa ist ein privates Projekt und kein Angebot einer Hochschule oder eines Repetitoriums. Es werden keine offiziellen Studienmaterialien weitergegeben. Ob und wann es eine kostenpflichtige Version gibt, ist offen.</p>
+      <p>Summa ist ein Prototyp; Fehler und Ausfälle sind möglich. Genau dafür brauchen wir dein Feedback. Lerninhalte werden KI-unterstützt erstellt und können Fehler enthalten. Sie ersetzen weder Vorlesung noch Lehrbuch noch Repetitorium; maßgeblich sind Gesetz, Rechtsprechung und die Vorgaben deiner Prüfung.</p>
+      <p>Summa ist ein unabhängiges Projekt und kein Angebot einer Hochschule oder eines Repetitoriums.</p>
     </div>
   </div>
 </section>
@@ -148,7 +149,7 @@
       .then(function(r){
         if (r.status===409){say("Diese E-Mail ist bereits angemeldet.",true);return}
         if (!r.ok) throw r.status;
-        say("Danke! Deine Anfrage ist gespeichert. Du hörst per E-Mail, ob du einen der 10 Plätze bekommst.",true);
+        say("Danke! Du bist vorgemerkt. Vor dem Beta-Start (voraussichtlich Februar 2027) hörst du per E-Mail, ob du einen der 10 Plätze bekommst.",true);
         $("f").reset(); count();
       })
       .catch(function(){$("go").disabled=false;say("Das hat nicht geklappt. Bitte später noch einmal versuchen.",false)});
