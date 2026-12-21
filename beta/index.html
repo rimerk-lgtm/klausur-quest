@@ -14,7 +14,7 @@
 <section class="band hero">
   <div class="wrap">
     <div>
-      <span class="pill">Beta · Start voraussichtlich Februar 2027 · 10 kostenlose Plätze</span>
+      <span class="pill">Beta · Start voraussichtlich Februar 2027 · 50 kostenlose Plätze</span>
       <h1>Summa bringt Struktur in deine Klausurvorbereitung.</h1>
       <p class="lead">Ein täglicher Lernplan führt dich vom ersten Wissens-Check bis zur Probeklausur – als Ergänzung zu Vorlesung und Repetitorium, nicht als Ersatz.</p>
       <p class="mut">Für Jura mit Staatsexamen, LL.B., Wirtschaftswissenschaften und alle, die ihr Wissen gezielt erweitern wollen.</p>
@@ -74,12 +74,9 @@
 <section class="band seats" id="anmelden">
   <div class="wrap">
     <div>
-      <h2>10 Beta-Plätze, kostenlos</h2>
-      <div class="count" aria-live="polite"><span id="taken">–</span><small> Anmeldungen</small></div>
-      <div class="bar" aria-hidden="true"><i id="fill"></i></div>
-      <p id="seatnote" style="color:#ffe6ea">Der Zähler lädt …</p>
+      <h2>50 Beta-Plätze, kostenlos</h2>
       <p>Der Beta-Start ist voraussichtlich im Februar 2027. Wer schon jetzt mitmachen möchte, kann sich hier vormerken.</p>
-      <p>Beta-Testerinnen und -Tester nutzen Summa vier Wochen kostenlos. Dafür fragen wir regelmäßig nach deinem Feedback: was hilft, was fehlt, was nervt. Deine Antworten bestimmen, was als Nächstes gebaut wird. Wer nicht unter den ersten zehn ist, kommt auf die Nachrückliste.</p>
+      <p>Beta-Testerinnen und -Tester nutzen Summa vier Wochen kostenlos. Dafür fragen wir regelmäßig nach deinem Feedback: was hilft, was fehlt, was nervt. Deine Antworten bestimmen, was als Nächstes gebaut wird. Die Plätze werden in der Reihenfolge der Anmeldung vergeben.</p>
     </div>
     <form id="f" novalidate>
       <div class="f"><label for="name">Name</label><input id="name" type="text" autocomplete="name" maxlength="100" required></div>
@@ -124,19 +121,9 @@
 (function(){
   var URL_ = "https://itzyuretdupdjgpjgwts.supabase.co";
   var KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0enl1cmV0ZHVwZGpncGpnd3RzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MTc2MjgsImV4cCI6MjExMzM5MzYyOH0.-6HGwDlhA8L5bJW-OJIiuHbaB7mpS2cPvaRBkjRPypA";
-  var MAX = 10, H = {apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json"};
+  var H = {apikey:KEY, Authorization:"Bearer "+KEY, "Content-Type":"application/json"};
   var $ = function(id){return document.getElementById(id)};
-  function show(n){
-    $("taken").textContent = n;
-    $("fill").style.width = Math.min(100, n/MAX*100) + "%";
-    $("seatnote").textContent = n >= MAX ? "Alle 10 Plätze sind vergeben – neue Anmeldungen kommen auf die Nachrückliste." : (MAX-n) + " von 10 Plätzen sind noch frei.";
-  }
   function say(t, ok){var o=$("out");o.hidden=false;o.className="msg "+(ok?"ok":"err");o.textContent=t}
-  function count(){
-    return fetch(URL_+"/rest/v1/rpc/waitlist_count",{method:"POST",headers:H,body:"{}"})
-      .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(n){show(Number(n)||0)})
-      .catch(function(){$("seatnote").textContent="Zähler gerade nicht erreichbar."});
-  }
   $("f").addEventListener("submit", function(ev){
     ev.preventDefault();
     if ($("website").value) return;
@@ -148,13 +135,12 @@
     fetch(URL_+"/rest/v1/waitlist",{method:"POST",headers:Object.assign({Prefer:"return=minimal"},H),body:JSON.stringify(d)})
       .then(function(r){
         if (r.status===409){say("Diese E-Mail ist bereits angemeldet.",true);return}
-        if (!r.ok) throw r.status;
-        say("Danke! Du bist vorgemerkt. Vor dem Beta-Start (voraussichtlich Februar 2027) hörst du per E-Mail, ob du einen der 10 Plätze bekommst.",true);
-        $("f").reset(); count();
+        if (!r.ok) return r.text().then(function(t){ if (/waitlist_voll/.test(t)) { say("Alle 50 Beta-Plätze sind vergeben. Schreib uns gern an hallo.summa@gmail.com, dann melden wir uns zum offiziellen Start.", false); } else { throw r.status; } });
+        say("Danke! Du bist vorgemerkt. Vor dem Beta-Start (voraussichtlich Februar 2027) hörst du per E-Mail, wie du starten kannst.",true);
+        $("f").reset();
       })
       .catch(function(){$("go").disabled=false;say("Das hat nicht geklappt. Bitte später noch einmal versuchen.",false)});
   });
-  count();
 })();
 </script>
 </body>
