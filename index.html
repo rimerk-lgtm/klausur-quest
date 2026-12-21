@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Klausur-Quest</title>
+<title>Summa</title>
 <meta name="description" content="Persönliche Lern-App für Hochschulmodule mit Levels von leicht bis klausurnah und Tagesquests mit Boss-Aufgaben, Beute, Rängen und Abzeichen. Man lernt Themen in Stufen, beantwortet Multiple-Choice- und Fallfragen, wiederholt fällige Aufgaben nach festen Abständen und schreibt Probeklausuren. Der Fortschritt je Thema erscheint als Weg mit Stationen und Level-Ringen, ähnlich einer Lernspiel-Karte.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#b3122e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Klausur-Quest">
+<meta name="apple-mobile-web-app-title" content="Summa">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,7 +53,7 @@ button{font:inherit;color:inherit}
 </style>
 <header class="wrap" style="padding-bottom:0">
  <div class="top">
-  <div class="brand"><button class="home" id="home" title="Zur Modulübersicht"><svg class="logomark" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 70 L410 124 V248 C410 348 342 414 256 450 C170 414 102 348 102 248 V124 Z" fill="#b3122e"/><path d="M160 364 V310 H214 V262 H268 V214 H322 V166 H352 V364 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M337 98 l10.6 21.5 23.7 3.4 -17.2 16.7 4.1 23.6 -21.2 -11.1 -21.2 11.1 4.1 -23.6 -17.2 -16.7 23.7 -3.4 Z" fill="#f4bd4f"/></svg><b>Klausur-Quest</b></button><button class="crumb" id="crumb">Module</button></div>
+  <div class="brand"><button class="home" id="home" title="Zur Modulübersicht"><svg class="logomark" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 70 L410 124 V248 C410 348 342 414 256 450 C170 414 102 348 102 248 V124 Z" fill="#b3122e"/><path d="M160 364 V310 H214 V262 H268 V214 H322 V166 H352 V364 Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M337 98 l10.6 21.5 23.7 3.4 -17.2 16.7 4.1 23.6 -21.2 -11.1 -21.2 11.1 4.1 -23.6 -17.2 -16.7 23.7 -3.4 Z" fill="#f4bd4f"/></svg><b>Summa</b></button><button class="crumb" id="crumb">Module</button></div>
   <div class="stats"><span><b id="xp">0</b>XP</span><span><b id="streak">0</b>Lerntage in Folge</span><span class="sync mut" id="sync">lokal gespeichert</span></div>
  </div>
 </header>
@@ -345,6 +345,6 @@ function showLogin(){document.getElementById("crumb").textContent="Anmelden";app
 start();
 }
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})</script>
 </body>
 </html>

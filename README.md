@@ -1,4 +1,4 @@
-# Klausur-Quest (eigene Web-App)
+# Summa – Lern-App
 
 Lern-App mit Login. Das App-Gerüst liegt öffentlich auf GitHub Pages, **ohne Inhalte**.
 Module und Fortschritt liegen privat in Supabase: Zugriff nur nach Anmeldung, abgesichert durch Row Level Security.
