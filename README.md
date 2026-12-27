@@ -15,3 +15,8 @@ Module und Fortschritt liegen privat in Supabase: Zugriff nur nach Anmeldung, ab
 
 ## Neues Modul
 JSON-Datei(en) im Schema der App (`<id>.json`, optional `<id>_quest.json`, `<id>_training.json`) in der App hochladen. Gleicher Dateiname ersetzt die alte Version. Ein Update der App ist dafür nicht nötig.
+
+## KI-Tutor
+Die Schaltfläche „Tutor fragen“ schickt die Frage und den geöffneten Stoff an die Edge Function `supabase/functions/tutor`, die die Claude API aufruft. Zugriff nur für freigegebene Konten, höchstens 80 Fragen pro Tag (`supabase/migrations/20261227190000_tutor_usage.sql`).
+- Secret `ANTHROPIC_API_KEY` in Supabase unter Edge Functions → Secrets eintragen, nie ins Repo.
+- Optional `TUTOR_MODEL`: `claude-opus-5-6` (Standard) oder `claude-sonnet-5-6` (günstiger).
