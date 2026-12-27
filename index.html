@@ -415,7 +415,7 @@ document.getElementById("bk").onclick=()=>{location.hash="m-"+mid};document.getE
 const PLAN_DEF=["55109","55111","VERWBT","55118"];
 const WD=["So","Mo","Di","Mi","Do","Fr","Sa"];
 const PMIN={1:9,2:9,3:10,4:12,5:12,item:1.2,karte:.8,schema:5,rev:.8,big:120,mix:15};
-const PCAP={rev:20,karte:8,offen:8,schema:2};
+const PCAP={rev:20,karte:10,offen:8,schema:2};
 let PV=null,PLT=null;
 const pDate=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const pStr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -438,7 +438,7 @@ const ids=new Set(d.themen.map(t=>t.id)),th=x=>ids.has(x)?x:d.themen[0].id;
 const twin=(PLT&&PLT.ohne&&PLT.ohne[mid])||{},dup=k=>cfg.mods.includes(twin[k]);const doneToday=new Set((((S.plan||{}).days||{})[t0]||{steps:[]}).steps.filter(s=>s.d&&s.k==="t"&&s.m===mid).map(s=>s.t));
 const tops=d.themen.map(t=>{const ts=(!empty&&m.topics[t.id])||{lv:0,pre:false,passes:{}};const ps=(ts.passes||{})[ts.lv+1]||[];const un=[0,0,0,0,0,0];
 d.items.forEach(i=>{if(i.thema===t.id&&!its[i.id])un[Math.min(5,Math.max(1,i.level||1))]++});
-return {id:t.id,lv:ts.lv,pre:!!ts.pre||ts.lv>0,p:ps.length,last:ps.length?dayOf(ps[ps.length-1]):-99,ls:!empty&&doneToday.has(t.id)?0:-99,un,
+return {id:t.id,lp:Math.max(-99,...Object.values(ts.passes||{}).flat().map(dayOf)),lv:ts.lv,pre:!!ts.pre||ts.lv>0,p:ps.length,last:ps.length?dayOf(ps[ps.length-1]):-99,ls:!empty&&doneToday.has(t.id)?0:-99,un,
 k:(T.karten||[]).filter(c=>th(c.thema)===t.id&&!its["C:"+c.id]&&!dup("C:"+c.id)).map(c=>c.id),
 s:(T.schemata||[]).filter(s=>th(s.thema)===t.id&&(its["S:"+s.id]||!dup("S:"+s.id))).map(s=>{const st=its["S:"+s.id];return {id:s.id,seen:!!st,st:st?st.stage||0:0,n:st?st.box:0,due:st?dayOf(st.due):-99,day:st&&dayOf(st.last)===0?0:-99}}),
 f:(T.kurzfaelle||[]).filter(f=>th(f.thema)===t.id&&(its["F:"+f.id]||!dup("F:"+f.id))).map(f=>{const st=its["F:"+f.id];return {id:f.id,min:(f.zeit_min||8)+4,last:st?dayOf(st.last):null}}),rv:-99}});
@@ -477,7 +477,7 @@ const ready=t=>t.ls<day&&(t.p===0||day-t.last>=(t.lv>=3?3:1));
 const goal2=stoff.some(x=>x.core>0)||!fin.length?goal:Math.max(u,goal*.7);
 if(!big)stoff.forEach(x=>{const s=x.s,left=()=>(x.core>0?goal:goal2)-u;if(left()<6)return;const out=[];const T=t=>{const z=learn(s,t);u+=z.min;out.push(Object.assign({o:z.lv>2?2:1},z))};
 const nl=s.tops.filter(t=>t.lv<2).length;let nq=nl?Math.max(1,Math.ceil(nl*x.gap/Math.max(1,x.ld-2)-.25)):0;
-const near=t=>((PLT&&PLT.paare)||[]).some(p=>{const k=p.indexOf(s.mid+":"+t.id);if(k<0)return false;const [m,i]=p[1-k].split(":"),q=sims.find(x=>x.mid===m),o=q&&q.tops.find(x=>x.id===i);return !!o&&Math.max(o.ls,o.last)>=day-1});
+const near=t=>((PLT&&PLT.paare)||[]).some(p=>{const k=p.indexOf(s.mid+":"+t.id);if(k<0)return false;const [m,i]=p[1-k].split(":"),q=sims.find(x=>x.mid===m),o=q&&q.tops.find(x=>x.id===i);return !!o&&Math.max(o.ls,o.last,o.lp)>=day-1});
 const start=()=>{const c=s.tops.filter(t=>t.lv<2&&t.ls<day),t=c.find(t=>!near(t))||c[0];if(!t)return false;while(t.lv<2)T(t);return true};
 while(nq-->0&&left()>=14&&start());
 const again=f=>()=>{const t=s.tops.filter(t=>t.lv===2&&f(t)&&ready(t)).sort((a,b)=>a.last-b.last)[0];if(!t)return false;T(t);return true};
@@ -487,13 +487,13 @@ cycle([again(t=>!t.p),schema(z=>!z.st&&!z.n)]);while(left()>=14&&start());
 const fest=[again(t=>t.p>0),schema(z=>z.st<2&&z.due<=day),
 ()=>{const t=s.tops.find(t=>t.lv>=2&&t.k.length);if(!t)return false;const c=t.k.splice(0,PCAP.karte);s.add(day+3,1,c.length);const mn=Math.ceil(c.length*PMIN.karte);out.push({o:3,k:"k",t:t.id,ids:c,min:mn});u+=mn;return true},
 ()=>{const t=s.tops.find(t=>applied(t)&&t.f.some(f=>f.last==null)&&!t.f.some(f=>f.last===day)&&(x.core<=0||!t.f.some(f=>f.last!=null)));if(!t)return false;const f=t.f.find(f=>f.last==null);f.last=day;out.push({o:5,k:"f",t:t.id,ids:[f.id],min:f.min});u+=f.min;return true},
-()=>{const t=s.tops.find(t=>t.lv>=3&&openN(t)>0&&t.ofd!==day);if(!t)return false;t.ofd=day;let c=PCAP.offen,n=0;for(let q=1;q<=(t.lv>=4?4:3)&&c>0;q++){const z=Math.min(c,t.un[q]);t.un[q]-=z;c-=z;n+=z}s.add(day+Math.max(1,s.iv[1]),1,n);const mn=Math.ceil(n*PMIN.item);out.push({o:6,k:"o",t:t.id,n,min:mn});u+=mn;return true}];cycle((x.core>0?[0,1,2,3,4]:[[3,2,0,1,4],[3,1,0,2,4],[0,3,1,2,4]][day%3]).map(k=>fest[k]));
+()=>{const t=s.tops.find(t=>t.lv>=3&&openN(t)>0&&t.ofd!==day);if(!t)return false;t.ofd=day;let c=PCAP.offen,n=0;for(let q=1;q<=(t.lv>=4?4:3)&&c>0;q++){const z=Math.min(c,t.un[q]);t.un[q]-=z;c-=z;n+=z}s.add(day+Math.max(1,s.iv[1]),1,n);const mn=Math.ceil(n*PMIN.item);out.push({o:6,k:"o",t:t.id,n,min:mn});u+=mn;return true}];cycle((x.core>0?[0,1,2,3,4]:[[3,2,1,0,4],[2,3,0,1,4],[2,0,3,1,4]][day%3]).map(k=>fest[k]));
 out.sort((a,b)=>a.o-b.o).forEach(z=>{delete z.o;put(s,z)})});
 /* 3. Klausurphase: Thema auf Klausurstufe, Kurzfall, Schemata, reihum durch die Module */
 if(!big)for(let c=0;c<6&&fin.length&&goal-u>=10;c++){const s=fin[c%fin.length].s,t=s.tops.filter(ready).sort((a,b)=>(a.lv>=5)-(b.lv>=5)||a.rv-b.rv)[0];const add=o=>{put(s,o);u+=o.min};
 const fall=()=>{const fs=s.tops.flatMap(t=>t.f.map(f=>({t,f}))).sort((a,b)=>(a.f.last??-999)-(b.f.last??-999))[0];if(fs&&fs.f.last!==day){fs.f.last=day;add({k:"f",t:fs.t.id,ids:[fs.f.id],min:fs.f.min})}else if(!fs)add({k:"mix",min:PMIN.mix})};
-const neu=s.tops.some(t=>t.f.some(f=>f.last==null));if(neu){fall();if(goal-u<8)break}if(t)add(learn(s,t));if(goal-u<6)break;
-const sc=s.tops.flatMap(t=>t.s.map(z=>({t,z}))).filter(x=>x.z.day!==day).sort((a,b)=>a.z.due-b.z.due).slice(0,2);if(sc.length){sc.forEach(({z})=>{z.n=Math.min(5,z.n+1);z.st=2;z.seen=true;z.day=day;z.due=day+QIV[z.n]});add({k:"s",t:sc[0].t.id,ids:sc.map(x=>x.z.id),min:10})}if(goal-u<8)break;if(!neu)fall()}
+const neu=s.tops.some(t=>t.f.some(f=>f.last==null));if(neu){fall();continue}if(t)add(learn(s,t));if(goal-u<6)break;
+const sc=s.tops.flatMap(t=>t.s.map(z=>({t,z}))).filter(x=>x.z.day!==day).sort((a,b)=>a.z.due-b.z.due).slice(0,2);if(sc.length){sc.forEach(({z})=>{z.n=Math.min(5,z.n+1);z.st=2;z.seen=true;z.day=day;z.due=day+QIV[z.n]});add({k:"s",t:sc[0].t.id,ids:sc.map(x=>x.z.id),min:10})}if(goal-u<8)break;fall()}
 if(big){bigDone=true;const s=big.s,k=s.big.length%2?"boss":"alt";s.big.push({d:day,k});put(s,{k,min:PMIN.big})}});
 return {date,steps}}
 
