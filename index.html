@@ -419,11 +419,11 @@ const diffD=(a,b)=>Math.round((pDate(b)-pDate(a))/DAY);
 const fmtDay=s=>WD[pDate(s).getDay()]+" "+fmtD(s);
 const examOf=mid=>S.exam[mid]||(DATA[mid]&&DATA[mid].quest&&DATA[mid].quest.klausur)||"";
 /* Mitgeteilte Klausurtermine aus module_store einmalig übernehmen; spätere eigene Eingaben gehen vor */
-function planTermine(){if(!PLT||!PLT.stand||(S.planStand||0)>=PLT.stand)return;Object.assign(S.exam,PLT.termine||{});if(S.plan&&PLT.gruppen)S.plan.groups=JSON.parse(JSON.stringify(PLT.gruppen));S.planStand=PLT.stand}
+function planTermine(){if(!PLT||!PLT.stand||(S.planStand||0)>=PLT.stand)return;if(!S.planStand)Object.assign(S.exam,PLT.termine||{});else Object.entries(PLT.termine||{}).forEach(([k,v])=>{if(!S.exam[k])S.exam[k]=v});if(S.plan&&PLT.frei)S.plan.off=[...new Set((S.plan.off||[]).concat(PLT.frei))];S.planStand=PLT.stand}
 /* Fachblöcke: je Block ein tägliches Zeitbudget (0 = so viel wie nötig). Noch nicht geladene Module bleiben gespeichert, werden aber nicht geplant. */
 function planGroups(){const p=S.plan||{};if(p.groups)return p.groups;if(PLT&&PLT.gruppen)return JSON.parse(JSON.stringify(PLT.gruppen));const has=PLAN_DEF.filter(id=>DATA[id]);return [{n:"Alle Prüfungen",mods:has.length?has:MODS.filter(m=>examOf(m.id)>today()).map(m=>m.id),min:0}]}
-function planCfg(){const p=S.plan||{};const groups=planGroups().map((g,i)=>({n:g.n,min:+g.min||0,i,mods:g.mods.filter(id=>DATA[id])})).filter(g=>g.mods.length);return {groups,mods:groups.flatMap(g=>g.mods),weeks:p.weeks??6,rest:p.rest||[],off:p.off||[]}}
-function planStore(){if(!S.plan){try{if(!localStorage.getItem("kq_state_vor_lernplan"))localStorage.setItem("kq_state_vor_lernplan",JSON.stringify(S))}catch(e){}const g=planGroups();S.plan={v:1,groups:g,weeks:6,rest:[],off:[]}}const p=S.plan;p.days=p.days||{};p.last=p.last||{};p.big=p.big||[];p.log=p.log||{};return p}
+function planCfg(){const p=S.plan||{};const groups=planGroups().map((g,i)=>({n:g.n,min:+g.min||0,i,mods:g.mods.filter(id=>DATA[id])})).filter(g=>g.mods.length);return {groups,mods:groups.flatMap(g=>g.mods),weeks:p.weeks??6,rest:p.rest||[],off:p.off||(PLT&&PLT.frei)||[]}}
+function planStore(){if(!S.plan){try{if(!localStorage.getItem("kq_state_vor_lernplan"))localStorage.setItem("kq_state_vor_lernplan",JSON.stringify(S))}catch(e){}const g=planGroups();S.plan={v:1,groups:g,weeks:6,rest:[],off:((PLT&&PLT.frei)||[]).slice()}}const p=S.plan;p.days=p.days||{};p.last=p.last||{};p.big=p.big||[];p.log=p.log||{};return p}
 function nextPassAt(mid,lv,last){const d=new Date(last);d.setHours(0,0,0,0);d.setDate(d.getDate()+(lv>=4?3:1));return Math.min(last+gapMs(mid,lv),d.getTime())}
 
 /* Abbild des Lernstands je Modul, mit dem Tag für Tag vorausgerechnet wird. empty=true: Umfang ohne Vorwissen. */
@@ -555,7 +555,7 @@ app.querySelectorAll("[data-alt]").forEach(b=>b.onclick=()=>{const i=+b.dataset.
 app.querySelectorAll("[data-pm]").forEach(c=>c.onchange=()=>set(p=>{p.groups.forEach(x=>x.mods=x.mods.filter(z=>z!==c.dataset.pm));if(+c.value>=0)p.groups[+c.value].mods.push(c.dataset.pm)}));
 app.querySelectorAll("[data-gm]").forEach(c=>c.onchange=()=>set(p=>{p.groups[+c.dataset.gm].min=+c.value}));app.querySelectorAll("[data-gn]").forEach(c=>c.onchange=()=>set(p=>{p.groups[+c.dataset.gn].n=c.value.trim()||"Fachblock"}));
 app.querySelectorAll("[data-pn]").forEach(b=>b.onclick=()=>set(p=>{p.groups[+b.dataset.pn].min=+b.dataset.pv}));g("pga").onclick=()=>set(p=>{p.groups.push({n:"Fachblock "+(p.groups.length+1),mods:[],min:60})});
-g("ploa").onclick=()=>{const v=g("plo").value;if(v>=t)set(p=>{p.off=(p.off||[]).filter(x=>x!==v&&x>=t).concat(v)})};app.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>set(p=>{p.off=p.off.filter(x=>x!==b.dataset.po)}));
+g("ploa").onclick=()=>{const v=g("plo").value;if(v>=t)set(p=>{p.off=(p.off||[]).filter(x=>x!==v).concat(v)})};app.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>set(p=>{p.off=p.off.filter(x=>x!==b.dataset.po)}));
 app.querySelectorAll("[data-pd]").forEach(c=>c.onchange=()=>{if(c.value&&!/^20\d\d-/.test(c.value))return;set(()=>{S.exam[c.dataset.pd]=c.value})});
 app.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>set(p=>{const w=+b.dataset.pr;p.rest=p.rest.includes(w)?p.rest.filter(x=>x!==w):p.rest.concat(w)}));
 g("plw").onchange=e=>set(p=>{p.weeks=Math.max(1,Math.min(12,Math.round(+e.target.value)||6))});
