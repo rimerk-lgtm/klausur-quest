@@ -4,8 +4,9 @@
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const ORIGINS = ["https://rimerk-lgtm.github.io"];
-const MODELS = ["claude-opus-5-6", "claude-sonnet-5-6"];
-const MAX_TOKENS = 8000;
+// Erstes Modell = Standard (günstigstes). Sonnet nur über das Secret TUTOR_MODEL.
+const MODELS = ["claude-haiku-5-5", "claude-sonnet-5-6"];
+const MAX_TOKENS = 3000; // harte Obergrenze je Antwort, einschließlich Denk-Tokens
 const LIMITS = { turns: 30, text: 6000, context: 16000, total: 120000 };
 
 const SYSTEM = `Du bist der Tutor in "Summa", einer Lern-App zur Klausurvorbereitung (vor allem deutsches Recht, daneben Wirtschaftswissenschaften). Du hilfst beim Verstehen des gerade geöffneten Stoffs.
@@ -68,10 +69,17 @@ async function claim(req: Request): Promise<"ok" | "gesperrt" | "limit"> {
   return v === "ok" || v === "limit" ? v : "gesperrt";
 }
 
+// Nur Status und Fehlertyp ins Log, nie Meldungstexte oder Anfragedaten.
+function logError(where: string, e: unknown) {
+  console.error(where, e instanceof Anthropic.APIError ? e.status ?? "-" : "-", e instanceof Error ? e.constructor.name : typeof e);
+}
+
 function errorCode(e: unknown): string {
   if (e instanceof Anthropic.AuthenticationError) return "schluessel_ungueltig";
   if (e instanceof Anthropic.PermissionDeniedError) return "schluessel_ungueltig";
-  if (e instanceof Anthropic.RateLimitError) return "ausgelastet";
+  // Ausgabenlimit: 400 mit Hinweis auf das Nutzungslimit oder 429 ohne retry-after.
+  if (e instanceof Anthropic.BadRequestError && /(usage|spend) limit/i.test(e.message)) return "ausgabenlimit";
+  if (e instanceof Anthropic.RateLimitError) return e.headers?.get("retry-after") ? "ausgelastet" : "ausgabenlimit";
   if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) return "guthaben";
   if (e instanceof Anthropic.APIError && e.status === 402) return "guthaben";
   return "nicht_erreichbar";
@@ -99,18 +107,16 @@ Deno.serve(async (req) => {
     if (c === "gesperrt") return fail(403, c);
     if (c === "limit") return fail(429, c);
   } catch (e) {
-    console.error("claim", e);
+    logError("claim", e);
     return fail(502, "nicht_erreichbar");
   }
 
   const wanted = Deno.env.get("TUTOR_MODEL") ?? "";
   const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 120_000 });
-  const stream = client.beta.messages.stream({
+  const stream = client.messages.stream({
     model: MODELS.includes(wanted) ? wanted : MODELS[0],
     max_tokens: MAX_TOKENS,
     output_config: { effort: "medium" },
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
     cache_control: { type: "ephemeral" },
     system: SYSTEM,
     messages: turns.map((t) => ({
@@ -133,7 +139,7 @@ Deno.serve(async (req) => {
         console.log("usage", msg.model, JSON.stringify(msg.usage));
         send({ end: msg.stop_reason });
       } catch (e) {
-        console.error("claude", e instanceof Anthropic.APIError ? `${e.status} ${e.message}` : e);
+        logError("claude", e);
         try {
           send({ error: errorCode(e) });
         } catch { /* Verbindung schon geschlossen */ }

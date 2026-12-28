@@ -19,4 +19,4 @@ JSON-Datei(en) im Schema der App (`<id>.json`, optional `<id>_quest.json`, `<id>
 ## KI-Tutor
 Die Schaltfläche „Tutor fragen“ schickt die Frage und den geöffneten Stoff an die Edge Function `supabase/functions/tutor`, die die Claude API aufruft. Zugriff nur für freigegebene Konten, höchstens 80 Fragen pro Tag (`supabase/migrations/20261227190000_tutor_usage.sql`).
 - Secret `ANTHROPIC_API_KEY` in Supabase unter Edge Functions → Secrets eintragen, nie ins Repo.
-- Optional `TUTOR_MODEL`: `claude-opus-5-6` (Standard) oder `claude-sonnet-5-6` (günstiger).
+- Optional `TUTOR_MODEL`: `claude-haiku-5-5` (Standard, am günstigsten) oder `claude-sonnet-5-6` (genauer, etwa 20-mal so teuer).
