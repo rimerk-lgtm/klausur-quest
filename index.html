@@ -487,17 +487,21 @@ const simCore=s=>s.tops.reduce((a,t)=>a+coreRest(t),0);
 const simRest=s=>s.tops.reduce((a,t)=>a+coreRest(t)+extRest(t,s.hasF),0);
 const isFree=(cfg,date)=>cfg.rest.includes(pDate(date).getDay())||cfg.off.includes(date);
 /* Schritte eines Tages wählen und im Abbild als erledigt verbuchen. used: heute schon erledigte Minuten je Block, extra: zusätzliche Runde */
-function planDay(sims,day,cfg,used,extra){const date=addD(today(),day);if(!extra&&isFree(cfg,date))return {date,free:true,steps:[]};const steps=[];let bigDone=false;const kurz=!extra&&isShort(date);
+function planDay(sims,day,cfg,used,extra){const date=addD(today(),day);if(!extra&&isFree(cfg,date))return {date,free:true,steps:[]};const steps=[];const kurz=!extra&&isShort(date);
+/* Großer Block (Alt- oder Probeklausur): höchstens einer am Tag, je Fachblock einer pro Woche, abwechselnd, erst wenn der Themenstoff aller Fachblöcke steht.
+   Er zählt zum Tagesbudget: 10 Min. Wiederholung im selben Fachblock, die übrigen Fachblöcke teilen sich den Rest. */
+let big=null,bigG=null;const tot=cfg.groups.every(g=>g.min)?cfg.groups.reduce((a,g)=>a+g.min,0):null;
+if(!kurz&&!extra&&sims.every(s=>s.ex==null||s.ex<=day||simCore(s)<=0||day>=s.soll+14))for(const g of cfg.groups){const act=sims.filter(s=>g.mods.includes(s.mid)&&s.ex!=null&&s.ex>day);if((used||{})[g.i]||act.some(s=>s.big.some(b=>day-b.d<6)))continue;
+big=act.filter(s=>day>=s.soll&&simCore(s)<=0&&s.ex-day>1).sort((a,b)=>Math.max(-99,...a.big.map(z=>z.d))-Math.max(-99,...b.big.map(z=>z.d))||(day-b.last)-(day-a.last)||a.ex-b.ex)[0]||null;if(big){bigG=g;break}}
+let rest=tot==null?null:Math.max(0,tot-PMIN.big-10);
 if(!kurz)cfg.groups.forEach(g=>{const act=sims.filter(s=>g.mods.includes(s.mid)&&s.ex!=null&&s.ex>day);if(!act.length)return;const put=(s,o)=>{steps.push(Object.assign({m:s.mid,g:g.i},o));s.last=day};
 const learnDays=s=>{let n=0;for(let i=day;i<s.tg-2;i++){const x=addD(today(),i);if(!isFree(cfg,x)&&!isShort(x))n++}return Math.max(1,n)};
 const inf=act.map(s=>{const core=simCore(s),rest=simRest(s),ld=learnDays(s),gap=Math.max(.5,day-s.last);return {s,core,rest,ld,gap,need:(core||rest)/ld}});
 const stoff=inf.filter(x=>x.rest>0).sort((a,b)=>(b.core>0)-(a.core>0)||b.need*b.gap-a.need*a.gap),fin=inf.filter(x=>x.rest<=0||day>=x.s.soll).sort((a,b)=>b.gap-a.gap||a.s.ex-b.s.ex);
-const auto=!g.min,goal=Math.max(0,(auto?stoff.reduce((a,x)=>a+x.rest/x.ld,0)+(stoff.length?0:45):g.min)-((used||{})[g.i]||0));if(goal<=4)return;
-/* großer Block: höchstens einer am Tag, je Fachblock einer pro Woche, abwechselnd Altklausur und Probeklausur */
-let big=null;if(!bigDone&&!extra&&!(used||{})[g.i]&&!act.some(s=>s.big.some(b=>day-b.d<6)))big=fin.filter(x=>day>=x.s.soll&&x.core<=0&&x.s.ex-day>1).sort((a,b)=>Math.max(-99,...a.s.big.map(z=>z.d))-Math.max(-99,...b.s.big.map(z=>z.d))||a.s.ex-b.s.ex)[0]||null;
+const mine=bigG===g,auto=!g.min;let goal=Math.max(0,(auto?stoff.reduce((a,x)=>a+x.rest/x.ld,0)+(stoff.length?0:45):g.min)-((used||{})[g.i]||0));if(bigG&&!mine&&rest!=null){goal=Math.min(goal,rest);rest-=goal}if(goal<=4)return;
 /* 1. Fällige Wiederholungen, höchstens rund 30 % der Zeit, solange noch Kernstoff offen ist */
-let u=0;const early=!big&&!extra&&stoff.some(x=>x.core>0)&&day-Math.max(-99,...act.flatMap(s=>s.tops.flatMap(t=>t.f.map(f=>f.last??-99))))>=(goal>=75?2:goal>=40?3:4)?act.flatMap(s=>s.tops.filter(t=>t.lv>=2&&t.ls<day&&t.f.some(f=>f.last==null)&&(!t.s.length||t.s.some(z=>z.n||z.st))).map(t=>({s,t}))).sort((a,b)=>b.t.f.every(f=>f.last==null)-a.t.f.every(f=>f.last==null)||a.s.last-b.s.last)[0]:null;
-const lim=Math.max(early?6:10,stoff.some(x=>x.core>0)?goal*(early?.2:.3):goal*.3);act.map(s=>{let n=0;Object.keys(s.due).forEach(k=>{if(+k<=day)n+=s.due[k].reduce((a,b)=>a+b,0)});return {s,n}}).filter(x=>x.n>=4||(x.n&&x.s===(stoff[0]||fin[0]||{}).s)).sort((a,b)=>b.n-a.n).forEach(({s,n})=>{const cnt=Math.min(PCAP.rev,n,Math.floor((lim-u)/PMIN.rev));if(cnt<=0)return;let left=cnt;
+let u=0;const early=!mine&&!extra&&stoff.some(x=>x.core>0)&&day-Math.max(-99,...act.flatMap(s=>s.tops.flatMap(t=>t.f.map(f=>f.last??-99))))>=(goal>=75?2:goal>=40?3:4)?act.flatMap(s=>s.tops.filter(t=>t.lv>=2&&t.ls<day&&t.f.some(f=>f.last==null)&&(!t.s.length||t.s.some(z=>z.n||z.st))).map(t=>({s,t}))).sort((a,b)=>b.t.f.every(f=>f.last==null)-a.t.f.every(f=>f.last==null)||a.s.last-b.s.last)[0]:null;
+const lim=mine?10:Math.max(early?6:10,stoff.some(x=>x.core>0)?goal*(early?.2:.3):goal*.3);act.map(s=>{let n=0;Object.keys(s.due).forEach(k=>{if(+k<=day)n+=s.due[k].reduce((a,b)=>a+b,0)});return {s,n}}).filter(x=>x.n>=4||(x.n&&x.s===(stoff[0]||fin[0]||{}).s)).sort((a,b)=>b.n-a.n).forEach(({s,n})=>{const cnt=Math.min(PCAP.rev,n,Math.floor((lim-u)/PMIN.rev));if(cnt<=0)return;let left=cnt;
 Object.keys(s.due).map(Number).filter(k=>k<=day).sort((a,b)=>a-b).forEach(k=>{for(let b=0;b<6&&left>0;b++){const c=Math.min(left,s.due[k][b]);if(!c)continue;s.due[k][b]-=c;left-=c;const nb=Math.min(5,b+1);s.add(day+Math.max(1,s.iv[nb]),nb,c)}});
 const min=Math.ceil(cnt*PMIN.rev);u+=min;const l=s.last;put(s,{k:"r",n:cnt,min});s.last=l});
 const learn=(s,t)=>{const l=Math.min(5,t.lv+1);t.ls=day;t.rv=day;
@@ -506,7 +510,7 @@ const ready=t=>t.ls<day&&(t.p===0||day-t.last>=(t.lv>=3?3:1));
 /* 2. Stoff: das dringendste Modul zuerst, Restzeit an das nächste. In der Klausurphase höchstens die halbe Zeit. */
 if(early){const f=early.t.f.find(f=>f.last==null);f.last=day;put(early.s,{k:"f",t:early.t.id,ids:[f.id],min:f.min});u+=f.min}
 const goal2=stoff.some(x=>x.core>0)||!fin.length?goal:Math.max(u,goal*.7);
-if(!big)stoff.forEach(x=>{const s=x.s,left=()=>(x.core>0?goal:goal2)-u;if(left()<6)return;const out=[];const T=t=>{const z=learn(s,t);u+=z.min;out.push(Object.assign({o:z.lv>2?2:1},z))};
+if(!mine)stoff.forEach(x=>{const s=x.s,left=()=>(x.core>0?goal:goal2)-u;if(left()<6)return;const out=[];const T=t=>{const z=learn(s,t);u+=z.min;out.push(Object.assign({o:z.lv>2?2:1},z))};
 const nl=s.tops.filter(t=>t.lv<2).length;let nq=nl?Math.max(1,Math.ceil(nl*x.gap/Math.max(1,x.ld-2)-.25)):0;
 const near=t=>((PLT&&PLT.paare)||[]).some(p=>{const k=p.indexOf(s.mid+":"+t.id);if(k<0)return false;const [m,i]=p[1-k].split(":"),q=sims.find(x=>x.mid===m),o=q&&q.tops.find(x=>x.id===i);return !!o&&Math.max(o.ls,o.last,o.lp)>=day-1});
 const start=()=>{const c=s.tops.filter(t=>t.lv<2&&t.ls<day),t=c.find(t=>!near(t))||c[0];if(!t)return false;while(t.lv<2)T(t);return true};
@@ -521,12 +525,12 @@ const fest=[again(t=>t.p>0),schema(z=>z.st<SRUN&&z.due<=day),
 ()=>{const t=s.tops.find(t=>t.lv>=3&&openN(t)>0&&t.ofd!==day);if(!t)return false;t.ofd=day;let c=PCAP.offen,n=0;for(let q=1;q<=(t.lv>=4?4:3)&&c>0;q++){const z=Math.min(c,t.un[q]);t.un[q]-=z;c-=z;n+=z}s.add(day+Math.max(1,s.iv[1]),1,n);const mn=Math.ceil(n*PMIN.item);out.push({o:6,k:"o",t:t.id,n,min:mn});u+=mn;return true}];cycle((x.core>0?[0,1,2,3,4]:[[1,3,2,0,4],[1,2,3,0,4],[1,3,2,0,4]][day%3]).map(k=>fest[k]));
 out.sort((a,b)=>a.o-b.o).forEach(z=>{delete z.o;put(s,z)})});
 /* 3. Klausurphase: Thema auf Klausurstufe, Kurzfall, Schemata, reihum durch die Module */
-if(!big)for(let c=0;c<6&&fin.length&&goal-u>=10;c++){const s=fin[c%fin.length].s,t=s.tops.filter(ready).sort((a,b)=>(a.lv>=5)-(b.lv>=5)||a.rv-b.rv)[0];const add=o=>{put(s,o);u+=o.min};
+if(!mine)for(let c=0;c<6&&fin.length&&goal-u>=10;c++){const s=fin[c%fin.length].s,t=s.tops.filter(ready).sort((a,b)=>(a.lv>=5)-(b.lv>=5)||a.rv-b.rv)[0];const add=o=>{put(s,o);u+=o.min};
 const fall=()=>{const fs=s.tops.flatMap(t=>t.f.map(f=>({t,f}))).sort((a,b)=>(a.f.last??-999)-(b.f.last??-999))[0];if(fs&&fs.f.last!==day){fs.f.last=day;add({k:"f",t:fs.t.id,ids:[fs.f.id],min:fs.f.min})}else if(!fs)add({k:"mix",min:PMIN.mix})};
 const neu=s.tops.some(t=>t.f.some(f=>f.last==null));const off=()=>{const c=s.tops.flatMap(t=>t.s.map(z=>({t,z}))).filter(x=>x.z.day!==day&&x.z.st<SRUN&&x.z.due<=day).sort((a,b)=>a.z.due-b.z.due).slice(0,2);if(!c.length)return;const mn=sMin(c.map(x=>x.z));c.forEach(({z})=>{z.n=Math.min(5,z.n+1);z.st=Math.min(SRUN,z.st+1);z.seen=true;z.day=day;z.due=day+QIV[z.n]});add({k:"s",t:c[0].t.id,ids:c.map(x=>x.z.id),min:mn})};
 off();if(goal-u<8)break;if(neu){fall();continue}if(t)add(learn(s,t));if(goal-u<6)break;
 const sc=s.tops.flatMap(t=>t.s.map(z=>({t,z}))).filter(x=>x.z.day!==day).sort((a,b)=>a.z.due-b.z.due).slice(0,2);if(sc.length){const mn=sMin(sc.map(x=>x.z));sc.forEach(({z})=>{z.n=Math.min(5,z.n+1);z.st=Math.min(SRUN,z.st+1);z.seen=true;z.day=day;z.due=day+QIV[z.n]});add({k:"s",t:sc[0].t.id,ids:sc.map(x=>x.z.id),min:mn})}if(goal-u<8)break;fall()}
-if(big){bigDone=true;const s=big.s,k=s.big.length%2?"boss":"alt";s.big.push({d:day,k});put(s,{k,min:PMIN.big})}});
+if(mine){const s=big,k=s.big.length%2?"boss":"alt";s.big.push({d:day,k});put(s,{k,min:PMIN.big})}});
 if(cfg.rund&&!extra&&sims.some(s=>s.ex!=null&&s.ex>day)){const H=sims.hist=sims.hist||{},u=used||{},sel=l=>topicsOf(l).filter(x=>cfg.mods.includes(x[0]));let prev=[];for(let i=day-1;i>=0&&!prev.length;i--)prev=sel(H[i]||[]);if(!prev.length)prev=sel(lastDone());
 const m=u.m?[]:defRound(sims,day,cfg,prev,"m"),a=u.a?[]:defRound(sims,day,cfg,sel(steps.concat(day?[]:((((S.plan||{}).days||{})[date]||{}).steps||[]).filter(s=>s.d))),"a");steps.unshift(...m);steps.push(...a);H[day]=steps}
 return {date,steps,kurz}}
