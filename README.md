@@ -20,3 +20,13 @@ JSON-Datei(en) im Schema der App (`<id>.json`, optional `<id>_quest.json`, `<id>
 Die Schaltfläche „Tutor fragen“ schickt die Frage und den geöffneten Stoff an die Edge Function `supabase/functions/tutor`, die die Claude API aufruft. Zugriff nur für freigegebene Konten, höchstens 80 Fragen pro Tag (`supabase/migrations/20261227190000_tutor_usage.sql`).
 - Secret `ANTHROPIC_API_KEY` in Supabase unter Edge Functions → Secrets eintragen, nie ins Repo.
 - Optional `TUTOR_MODEL`: `claude-haiku-5-5` (Standard, am günstigsten) oder `claude-sonnet-5-6` (genauer, etwa 20-mal so teuer).
+
+## Wiederholungsregel
+
+Alle Übungstypen außer Normketten laufen über `sched` in `index.html`. Fällig wird tageweise.
+
+- Richtig und fällig: eine Stufe höher. Abstände: Aufgaben, Schemata, Kurzfälle 3/7/14/30/60 Tage, Karten 1/3/7/14/30 Tage.
+- Falsch oder geraten: nächster Tag, nicht bestandener Kurzfall nach 3 Tagen.
+- Vor der Fälligkeit richtig: Stufe bleibt gleich.
+- Termine nach der Klausur werden auf die letzten drei Wochen davor verteilt, außer der Stoff sitzt.
+- Normketten: 2/7/21 Tage (`nkNext`).
