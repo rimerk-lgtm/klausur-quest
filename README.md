@@ -34,3 +34,7 @@ Alle Übungstypen außer Normketten laufen über `sched` in `index.html`. Fälli
 ## Schemata: Paragraphen-Lücken
 
 In den Stufen „Lückenliste“ und „einzelne Punkte“ fehlt auch der Zahlenteil der Norm. Die Lücken entstehen automatisch aus dem Feld `norm` der Schemaschritte (`normGaps`), neue Schemata brauchen nichts Zusätzliches. Format: `§ 433 II BGB`, `§§ 280 I, 241 II BGB`, `Art. 3 I GG`. Paragraf und Absatz müssen stimmen, Satz und Nummer sind freiwillig (`normCheck`).
+
+## Beispielfälle
+
+Zu jeder Aufgabe gibt es einen aufklappbaren Beispielfall. Zeile `<Modul>_beispiele.json` in `module_store`: `{"<Aufgaben-ID>":{"f":"Fall mit Frage","l":"Lösung"}}`. Vor der Antwort zeigt die App nur `f`, danach auch `l`; `f` darf die Lösung der Aufgabe nicht verraten. In der laufenden Probeklausur ist das Feld ausgeblendet. Fehlt ein Eintrag, erscheint kein Feld.
