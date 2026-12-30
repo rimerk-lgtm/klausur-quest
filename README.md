@@ -30,3 +30,7 @@ Alle Übungstypen außer Normketten laufen über `sched` in `index.html`. Fälli
 - Vor der Fälligkeit richtig: Stufe bleibt gleich.
 - Termine nach der Klausur werden auf die letzten drei Wochen davor verteilt, außer der Stoff sitzt.
 - Normketten: 2/7/21 Tage (`nkNext`).
+
+## Schemata: Paragraphen-Lücken
+
+In den Stufen „Lückenliste“ und „einzelne Punkte“ fehlt auch der Zahlenteil der Norm. Die Lücken entstehen automatisch aus dem Feld `norm` der Schemaschritte (`normGaps`), neue Schemata brauchen nichts Zusätzliches. Format: `§ 433 II BGB`, `§§ 280 I, 241 II BGB`, `Art. 3 I GG`. Paragraf und Absatz müssen stimmen, Satz und Nummer sind freiwillig (`normCheck`).
